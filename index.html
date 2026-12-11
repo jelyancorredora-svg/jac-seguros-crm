@@ -260,8 +260,10 @@ body.dark ::-webkit-scrollbar-thumb{background:#334155}
  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4.4.1/dist/email.min.js"></script>
 
 
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCUiIHkxPSIwJSIgeDI9IjEwMCUiIHkyPSIxMDAlIj48c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjMWE1Mjc2Ii8+PHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjMjk4MGI5Ii8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTAiIGZpbGw9InVybCgjZykiLz48dGV4dCB4PSIzMiIgeT0iNDQiIGZvbnQtZmFtaWx5PSJBcmlhbCxIZWx2ZXRpY2Esc2Fucy1zZXJpZiIgZm9udC1zaXplPSIyNCIgZm9udC13ZWlnaHQ9IjkwMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI2ZmZmZmZiIgbGV0dGVyLXNwYWNpbmc9Ii0xIj5KQUM8L3RleHQ+PC9zdmc+">
-<link rel="shortcut icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCUiIHkxPSIwJSIgeDI9IjEwMCUiIHkyPSIxMDAlIj48c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjMWE1Mjc2Ii8+PHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjMjk4MGI5Ii8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTAiIGZpbGw9InVybCgjZykiLz48dGV4dCB4PSIzMiIgeT0iNDQiIGZvbnQtZmFtaWx5PSJBcmlhbCxIZWx2ZXRpY2Esc2Fucy1zZXJpZiIgZm9udC1zaXplPSIyNCIgZm9udC13ZWlnaHQ9IjkwMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI2ZmZmZmZiIgbGV0dGVyLXNwYWNpbmc9Ii0xIj5KQUM8L3RleHQ+PC9zdmc+" type="image/svg+xml">
+<link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=jac">
+<link rel="icon" type="image/png" sizes="48x48" href="./favicon-48.png?v=jac">
+<link rel="icon" type="image/png" sizes="96x96" href="./favicon-96.png?v=jac">
+<link rel="shortcut icon" href="./favicon.ico?v=jac">
 <meta http-equiv="X-Content-Type-Options" content="nosniff">
 <!-- X-Frame-Options se quito el 21-10-2026: como etiqueta <meta> el navegador
      la ignora y ademas escupe un error en la consola en CADA carga, que tapa
@@ -271,7 +273,6 @@ body.dark ::-webkit-scrollbar-thumb{background:#334155}
 <link rel="manifest" href="./manifest.webmanifest?v=logo">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon-logo.png?v=logo">
 <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon-logo.png?v=logo">
-<link rel="icon" type="image/png" sizes="192x192" href="./logo-192.png?v=logo">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="JAC CRM">
@@ -6069,19 +6070,8 @@ function syncPolPagos(){var aseg=(document.getElementById("p-as")||{}).value||""
  clearTimeout(_syncTimer);
  _syncTimer = setTimeout(async () => {
  try {
- const { data: { session } } = await db.auth.getSession();
- if (!session) { syncToCloud(); return; }
-
- const { error } = await db
- .from('jac_crm_data')
- .upsert(
- { user_id: session.user.id, data: S },
- { onConflict: 'user_id' }
- );
-
- if (error) { console.error('[JAC Supabase save]', error.message); }
- // FIX: subir siempre el snapshot al respaldo remoto. loadFromCloud() lee de ahí,
- // así la copia remota nunca queda "más nueva" que los cambios locales.
+ /* La tabla vieja jac_crm_data ya no existe: los datos viven en las
+    tablas normalizadas (clientes, polizas, ...). Solo queda la subida normal. */
  syncToCloud();
  } catch (err) {
  console.error('[JAC save error]', err);
@@ -6096,14 +6086,8 @@ function syncPolPagos(){var aseg=(document.getElementById("p-as")||{}).value||""
  */
  async function loadFromSupabase(session) {
  try {
- const { data, error } = await db
- .from('jac_crm_data')
- .select('data')
- .eq('user_id', session.user.id)
- .maybeSingle();
-
- if (error) { console.error('[JAC load]', error.message); return null; }
- return data?.data || null;
+ /* Tabla vieja jac_crm_data retirada: los datos se cargan de las tablas normalizadas. */
+ return null;
  } catch (err) {
  console.error('[JAC loadFromSupabase]', err);
  return null;
@@ -6130,10 +6114,6 @@ function syncPolPagos(){var aseg=(document.getElementById("p-as")||{}).value||""
  try {
  const localData = JSON.parse(localRaw);
  // Subir datos locales a Supabase (migración automática)
- await db.from('jac_crm_data').upsert(
- { user_id: session.user.id, data: localData },
- { onConflict: 'user_id' }
- );
  if (typeof S !== 'undefined') Object.assign(S, localData);
  console.info('[JAC] Datos migrados de localStorage a Supabase ✓');
  } catch (e) {
@@ -6186,9 +6166,7 @@ function syncPolPagos(){var aseg=(document.getElementById("p-as")||{}).value||""
 
  try {
  const { data: { session } } = await db.auth.getSession();
- if (session) {
- await db.from('jac_crm_data').delete().eq('user_id', session.user.id);
- }
+ /* tabla vieja jac_crm_data retirada: nada que borrar en la nube aquí */
  } catch (e) {
  console.warn('[JAC clearData]', e);
  }
@@ -16177,7 +16155,7 @@ document.addEventListener('click', function(e){
       sincronizacion, sin tener que cambiar de pantalla.
    ============================================================ */
 (function(){
-  var MARCA = 'JAC-BUILD-2026-12-10-FL';   /* cambia en cada publicacion */
+  var MARCA = 'JAC-BUILD-2026-12-10-FM';   /* cambia en cada publicacion */
   window.JAC_BUILD = MARCA;
 
   /* ==================================================================
@@ -30321,7 +30299,7 @@ img, video, canvas, svg { max-width: 100%; height: auto; }
 (function(){
   'use strict';
 
-  var VERSION='JAC-BUILD-2026-12-10-FL';
+  var VERSION='JAC-BUILD-2026-12-10-FM';
 
   window.jacVersion=function(){ return VERSION; };
 
