@@ -1,6 +1,8 @@
 <!DOCTYPE html><!-- v128 -->
 <html lang="es">
 <head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://accounts.google.com https://apis.google.com; connect-src 'self' https://xiogddofwmwfacmnsojg.supabase.co wss://xiogddofwmwfacmnsojg.supabase.co https://api.emailjs.com https://*.googleapis.com https://accounts.google.com https://api.github.com https://raw.githubusercontent.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; img-src * data: blob:; media-src * data: blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' https://fonts.gstatic.com data:; frame-src 'self' https://accounts.google.com https://calendar.google.com https://drive.google.com https://*.googleapis.com blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <script>window.JAC_SSRP_TXT="Regulado y supervisado por la Superintendencia de Seguros y Reaseguros de Panamá.";</script>
 <style id="jac-fix-layout">
 /* Cintillo de la SSRP: solo en el Dashboard y el login, nunca encima de un modulo */
@@ -254,8 +256,8 @@ body.dark ::-webkit-scrollbar-thumb{background:#334155}
 .gs-hint{padding:8px 16px;font-size:11px;color:#94A3B8;border-top:1px solid #EEF2F8;display:flex;gap:16px}
 </style>
  <!-- Supabase JS SDK -->
- <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
- <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+ <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
+ <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4.4.1/dist/email.min.js"></script>
 
 
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCUiIHkxPSIwJSIgeDI9IjEwMCUiIHkyPSIxMDAlIj48c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjMWE1Mjc2Ii8+PHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjMjk4MGI5Ii8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTAiIGZpbGw9InVybCgjZykiLz48dGV4dCB4PSIzMiIgeT0iNDQiIGZvbnQtZmFtaWx5PSJBcmlhbCxIZWx2ZXRpY2Esc2Fucy1zZXJpZiIgZm9udC1zaXplPSIyNCIgZm9udC13ZWlnaHQ9IjkwMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI2ZmZmZmZiIgbGV0dGVyLXNwYWNpbmc9Ii0xIj5KQUM8L3RleHQ+PC9zdmc+">
@@ -1691,7 +1693,7 @@ const D={"clientes":[],"polizas":[],"aseguradoras":[{"id":"18264","nombre":"SEGU
 
 // ── AUTH (FIXED - login confiable) ──
 function getAuth(){try{const a=localStorage.getItem('jac_auth');if(a)return JSON.parse(a);}catch(e){__crmErr(e);}return{user:'',pwd:'',pin:''};}
-function saveAuth(a){try{localStorage.setItem('jac_auth',JSON.stringify(a));}catch(e){__crmErr(e);}}
+function saveAuth(a){try{localStorage.removeItem('jac_auth');}catch(e){}}
 function isLoggedIn(){if(sessionStorage.getItem('jac_s')!=='ok')return false;var __ts=parseInt(localStorage.getItem('jac_s_ts')||'0',10);if(!__ts||(Date.now()-__ts)>(24*60*60*1000)){try{sessionStorage.removeItem('jac_s');localStorage.removeItem('jac_s_ts');}catch(e){}return false;}return true;}
 function switchLT(t,el){
  document.querySelectorAll('.ltabs button').forEach(b=>b.classList.remove('on'));
@@ -1795,7 +1797,7 @@ function startSession(){
        const ok=markEmailEventByTrackId(clickId,'click');
        if(ok)toast('📧 Click de email registrado','ok');
        window.history.replaceState({},'',window.location.pathname);
-       if(redir){try{window.open(decodeURIComponent(redir),'_blank');}catch(e){__crmErr(e);}}
+       if(redir){try{var __u=new URL(decodeURIComponent(redir));if(__u.protocol==='https:'||__u.protocol==='http:'){var __w=window.open(__u.href,'_blank','noopener,noreferrer');if(__w)__w.opener=null;}}catch(e){__crmErr(e);}}
      }
    }catch(e){__crmErr(e);}
  },800);
@@ -5484,7 +5486,7 @@ document.addEventListener('DOMContentLoaded',()=>{
      const clickId=params.get('jem_click');
      const redir=params.get('url');
      if(openId){const ok=markEmailEventByTrackId(openId,'open');if(ok)toast('📧 Email marcado como abierto','ok');window.history.replaceState({},'',window.location.pathname);}
-     if(clickId){markEmailEventByTrackId(clickId,'click');window.history.replaceState({},'',window.location.pathname);if(redir){try{window.open(decodeURIComponent(redir),'_blank');}catch(e){__crmErr(e);}}}
+     if(clickId){markEmailEventByTrackId(clickId,'click');window.history.replaceState({},'',window.location.pathname);if(redir){try{var __u=new URL(decodeURIComponent(redir));if(__u.protocol==='https:'||__u.protocol==='http:'){var __w=window.open(__u.href,'_blank','noopener,noreferrer');if(__w)__w.opener=null;}}catch(e){__crmErr(e);}}}
    }catch(e){__crmErr(e);}
  },1000);
  }
@@ -6432,7 +6434,7 @@ JAC Seguros · jcastro@jacsegurospa.com_`;
  <div style="flex:1;min-width:0">
  <div style="font-weight:700;font-size:13px${isDone?';text-decoration:line-through;color:var(--mu)':''}">${(c.nombre||'').split(' ').slice(0,3).join(' ')}</div>
  <div style="font-size:11px;color:var(--mu)">${isDone?'✓ Felicitación enviada':daysUntil === 0 ? '¡HOY es su cumpleaños!' : `En ${daysUntil} día${daysUntil!==1?'s':''}`}${age ? ` · ${age} años` : ''}</div>
- ${c.email ? `<div style="font-size:10px;color:var(--mu)">${c.email}</div>` : ''}
+ ${c.email ? `<div style="font-size:10px;color:var(--mu)">${esc(c.email)}</div>` : ''}
  </div>
  <div style="display:flex;gap:4px;flex-shrink:0">
  ${isDone ? `<span style="font-size:10px;color:#15803D;font-weight:700;padding:3px 7px;background:#D1FAE5;border-radius:10px">✓ Listo</span>` : `
@@ -10488,7 +10490,7 @@ function isSyncPortalIS() {
 function isSyncPortalSalud() {
   window.open('https://bcbspma.com/portalvirtual/Asegurados', 'bcbsPortal', 'width=1200,height=800');
   window.addEventListener('message', function handler(e) {
-    if (!e.data || e.data.type !== 'bcbsSync') return;
+    if (e.origin !== 'https://bcbspma.com' || !e.data || e.data.type !== 'bcbsSync') return;
     localStorage.setItem('bcbsSync', JSON.stringify(e.data.payload));
     window._BCBSData = e.data.payload;
     window.removeEventListener('message', handler);
@@ -10569,7 +10571,7 @@ var clis=[],pols=[],tars=[];
 (S.clientes||[]).forEach(function(c){if((c.nombre||'').toLowerCase().indexOf(ql)>=0||(c.email||'').toLowerCase().indexOf(ql)>=0||(c.cedula||'').toLowerCase().indexOf(ql)>=0||(c.cel||'').indexOf(q)>=0)clis.push(c);});
 (S.polizas||[]).forEach(function(p){var cl=GC(p.clienteId)||{};if((p.numero||'').toLowerCase().indexOf(ql)>=0||(p.nombre||'').toLowerCase().indexOf(ql)>=0||(cl.nombre||'').toLowerCase().indexOf(ql)>=0||(p.ramo||'').toLowerCase().indexOf(ql)>=0||(p.aseguradora||'').toLowerCase().indexOf(ql)>=0)pols.push({p:p,cl:cl});});
 (S.tareas||[]).forEach(function(t){if((t.titulo||'').toLowerCase().indexOf(ql)>=0||(t.desc||'').toLowerCase().indexOf(ql)>=0)tars.push(t);});
-if(clis.length){html+='<div class="gs-gt">Clientes ('+clis.length+')</div>';clis.slice(0,5).forEach(function(c){_gsi.push({t:'cli',i:c.id});html+='<div class="gs-it" onclick="closeSearch();SH(\'cli\');setTimeout(function(){OC(\''+esc(c.id)+'\')},200)"><div class="gs-ico" style="background:#F0FDF4;color:#16A34A">&#128100;</div><div class="gs-main"><div class="gs-tit">'+esc(c.nombre||'')+'</div><div class="gs-sub">'+(c.email||c.cel||'Cliente')+'</div></div></div>';});}
+if(clis.length){html+='<div class="gs-gt">Clientes ('+clis.length+')</div>';clis.slice(0,5).forEach(function(c){_gsi.push({t:'cli',i:c.id});html+='<div class="gs-it" onclick="closeSearch();SH(\'cli\');setTimeout(function(){OC(\''+esc(c.id)+'\')},200)"><div class="gs-ico" style="background:#F0FDF4;color:#16A34A">&#128100;</div><div class="gs-main"><div class="gs-tit">'+esc(c.nombre||'')+'</div><div class="gs-sub">'+esc(c.email||c.cel||'Cliente')+'</div></div></div>';});}
 if(pols.length){html+='<div class="gs-gt">P&#xF3;lizas ('+pols.length+')</div>';pols.slice(0,6).forEach(function(x){_gsi.push({t:'pol',i:x.p.id});html+='<div class="gs-it" onclick="closeSearch();SH(\'pol\');setTimeout(function(){OP(\''+esc(x.p.id)+'\')},200)"><div class="gs-ico" style="background:#EFF6FF;color:#1D4ED8">&#128203;</div><div class="gs-main"><div class="gs-tit">'+esc(x.p.numero||x.p.nombre||'Póliza')+'</div><div class="gs-sub">'+esc(x.cl.nombre||'')+(x.p.ramo?' &middot; '+esc(x.p.ramo):'')+(x.p.aseguradora?' &middot; '+esc(x.p.aseguradora):'')+'</div></div></div>';});}
 if(tars.length){html+='<div class="gs-gt">Tareas ('+tars.length+')</div>';tars.slice(0,4).forEach(function(t){_gsi.push({t:'tar',i:t.id});html+='<div class="gs-it" onclick="closeSearch();SH(\'tar\');setTimeout(function(){OT(\''+esc(t.id)+'\')},200)"><div class="gs-ico" style="background:#FFF7ED;color:#EA580C">&#9989;</div><div class="gs-main"><div class="gs-tit">'+esc(t.titulo||t.desc||'Tarea')+'</div><div class="gs-sub">'+(t.prioridad||'')+(t.estado?' &middot; '+t.estado:'')+'</div></div></div>';});}
 if(!html)html='<div class="gs-mt">Sin resultados para &ldquo;'+esc(q)+'&rdquo;</div>';
@@ -11190,7 +11192,7 @@ function calReunCard(r,showFecha){
       +'<div style="display:flex;flex-direction:column;gap:4px;flex-shrink:0">'
       +'<button onclick="calWAReunion(\''+r.id+'\');" title="WhatsApp" style="background:#25D366;color:#fff;border:none;border-radius:8px;padding:5px 9px;cursor:pointer;font-size:14px">&#128362;</button>'
       +(cl&&cl.telefono?('<button onclick="window.open(\'https://wa.me/507'+((cl.telefono||'').replace(/\D/g,''))+'\',\'_blank\')" style="background:#DCFCE7;border:1px solid #BBF7D0;border-radius:8px;padding:5px 8px;cursor:pointer;font-size:14px" title="WhatsApp">&#128241;</button>'):'')
-      +(cl&&cl.email?('<button onclick="window.location.href=\'mailto:'+cl.email+'\'" style="background:#DBEAFE;border:1px solid #BFDBFE;border-radius:8px;padding:5px 8px;cursor:pointer;font-size:14px" title="Email">&#9993;</button>'):'')
+      +(cl&&cl.email?('<button onclick="window.location.href=\'mailto:'+encodeURI(cl.email).replace(/'/g,'%27')+'\'" style="background:#DBEAFE;border:1px solid #BFDBFE;border-radius:8px;padding:5px 8px;cursor:pointer;font-size:14px" title="Email">&#9993;</button>'):'')
       +'<button onclick="calOpenModal(\'reun\',\''+r.id+'\');" style="background:#F1F5F9;border:1px solid #E2E8F0;border-radius:8px;padding:5px 8px;cursor:pointer;font-size:12px;color:#475569">&#9998;</button>'
       +'<button onclick="calDelReunion(\''+r.id+'\');" style="background:#FEF2F2;border:1px solid #FECACA;border-radius:8px;padding:5px 8px;cursor:pointer;font-size:12px;color:#EF4444">&#128465;</button>'
       +'</div></div></div>';
@@ -16158,7 +16160,7 @@ document.addEventListener('click', function(e){
       sincronizacion, sin tener que cambiar de pantalla.
    ============================================================ */
 (function(){
-  var MARCA = 'JAC-BUILD-2026-10-21-FJ';   /* cambia en cada publicacion */
+  var MARCA = 'JAC-BUILD-2026-12-10-FK';   /* cambia en cada publicacion */
   window.JAC_BUILD = MARCA;
 
   /* ==================================================================
@@ -30299,7 +30301,7 @@ img, video, canvas, svg { max-width: 100%; height: auto; }
 (function(){
   'use strict';
 
-  var VERSION='JAC-BUILD-2026-10-21-FJ';
+  var VERSION='JAC-BUILD-2026-12-10-FK';
 
   window.jacVersion=function(){ return VERSION; };
 
@@ -31838,7 +31840,7 @@ img, video, canvas, svg { max-width: 100%; height: auto; }
     /* --- almacenamiento del navegador --- */
     try {
       if (window.jacEspacio) {
-        var e2 = window.jacEspacio();
+        var e2 = await window.jacEspacio();
         var pct = e2.limiteLocalStorageMB ? Math.round(e2.localStorageMB / e2.limiteLocalStorageMB * 100) : 0;
         r.lineas.push(pct >= 85
           ? { nivel: 'mal', que: 'Caché del navegador al ' + pct + '%', detalle: 'Con esto lleno, los cambios pueden no guardarse. Los adjuntos deberían estar en IndexedDB.' }
