@@ -16090,28 +16090,42 @@ document.addEventListener('click', function(e){
     if(document.visibilityState!=='visible') return;
     if(hayModalAbierto()) return;
     traer();
-  }, 45000);
+  }, 15000);
 
+  /* FK2: el canal se vigila y se rehace solo. Antes, si se cerraba
+     (celular dormido, wifi que cambia) quedaba muerto hasta recargar,
+     y quitarlo podia entrar en un bucle infinito (CLOSED -> quitar -> CLOSED). */
+  function soltar(c){ setTimeout(function(){ try{ window.db.removeChannel(c); }catch(e){} },0); }
   function conectar(){
+    if(_canal && _canal.state && _canal.state!=='joined' && _canal.state!=='joining'){
+      var viejo=_canal; _canal=null; soltar(viejo);
+    }
     if(_canal||!window.db||!window.db.channel) return;
     try{
-      _canal=window.db.channel('jac_crm_vivo');
+      var mio=window.db.channel('jac_crm_vivo_'+Date.now().toString(36));
+      _canal=mio;
       TABLAS.forEach(function(t){
-        _canal.on('postgres_changes',{event:'*',schema:'public',table:t},traer);
+        mio.on('postgres_changes',{event:'*',schema:'public',table:t},traer);
       });
-      _canal.subscribe(function(estado){
+      mio.subscribe(function(estado){
+        if(mio!==_canal) return;
         window.__jacRealtime=estado;
-        if(estado==='CHANNEL_ERROR'||estado==='TIMED_OUT'){
-          try{window.db.removeChannel(_canal);}catch(e){}
-          _canal=null; setTimeout(conectar,30000);
+        if(estado==='SUBSCRIBED'){ traer(); return; }
+        if(estado==='CHANNEL_ERROR'||estado==='TIMED_OUT'||estado==='CLOSED'){
+          _canal=null; soltar(mio);
+          setTimeout(conectar,3000);
         }
       });
     }catch(e){ _canal=null; }
   }
+  window.jacReconectarVivo=conectar;
   setTimeout(conectar,7000);
+  setInterval(function(){ if(document.visibilityState==='visible') conectar(); }, 15000);
   document.addEventListener('visibilitychange',function(){
-    if(document.visibilityState==='visible') setTimeout(conectar,500);
+    if(document.visibilityState==='visible'){ setTimeout(conectar,300); traer(); }
   });
+  window.addEventListener('online',function(){ setTimeout(conectar,500); traer(); });
+  window.addEventListener('pageshow',function(){ setTimeout(conectar,300); traer(); });
 
   /* Subida garantizada: nada se queda solo en este dispositivo */
   async function subir(motivo){
@@ -16160,7 +16174,7 @@ document.addEventListener('click', function(e){
       sincronizacion, sin tener que cambiar de pantalla.
    ============================================================ */
 (function(){
-  var MARCA = 'JAC-BUILD-2026-12-10-FK';   /* cambia en cada publicacion */
+  var MARCA = 'JAC-BUILD-2026-12-10-FL';   /* cambia en cada publicacion */
   window.JAC_BUILD = MARCA;
 
   /* ==================================================================
@@ -20709,7 +20723,7 @@ img, video, canvas, svg { max-width: 100%; height: auto; }
        agenda se entera igual de los cambios. */
     if(!window.db || !window.db.channel || window.__jacCanalAgenda) return;
     try{
-      var c=window.db.channel('jac_agenda_viva');
+      var c=window.db.channel('jac_agenda_viva_'+Date.now().toString(36));
       c.on('postgres_changes',{event:'*',schema:'public',table:'crm_meta'},function(){
         if(typeof window.sincronizar==='function'){
           clearTimeout(window.__jacAgendaDeb);
@@ -20717,11 +20731,14 @@ img, video, canvas, svg { max-width: 100%; height: auto; }
         }
       });
       c.subscribe(function(est){
+        if(window.__jacCanalAgenda && window.__jacCanalAgenda!==c) return;
+        if(c.__jacCerrado) return;
         window.__jacRealtimeAgenda=est;
         if(est==='CHANNEL_ERROR'||est==='TIMED_OUT'||est==='CLOSED'){
-          try{ window.db.removeChannel(c); }catch(e){}
+          c.__jacCerrado=true;                 /* FK2: sin bucle infinito */
           window.__jacCanalAgenda=null;
-          setTimeout(reconectar, 20000);
+          setTimeout(function(){ try{ window.db.removeChannel(c); }catch(e){} },0);
+          setTimeout(reconectar, 5000);
         }
       });
       window.__jacCanalAgenda=c;
@@ -30301,7 +30318,7 @@ img, video, canvas, svg { max-width: 100%; height: auto; }
 (function(){
   'use strict';
 
-  var VERSION='JAC-BUILD-2026-12-10-FK';
+  var VERSION='JAC-BUILD-2026-12-10-FL';
 
   window.jacVersion=function(){ return VERSION; };
 
